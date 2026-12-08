@@ -1,0 +1,26 @@
+{
+  "name": "Diagnóstico de Estrés Hídrico en Lechugas",
+  "short_name": "Lechugas IA",
+  "description": "Diagnóstico móvil offline de estrés hídrico en cultivos de lechuga mediante MobileNetV2 y filtros botánicos.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f6f9",
+  "theme_color": "#1b5e20",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

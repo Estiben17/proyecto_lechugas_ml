@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1b5e20">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Lechugas IA">
+  <title>Diagnóstico Inteligente de Estrés Hídrico en Lechuga</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-content">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🌱</span>
+        <div>
+          <h1>Diagnóstico de Lechugas</h1>
+          <p class="subtitle">MobileNetV2 + Filtros Botánico y Anti-Logos</p>
+        </div>
+      </div>
+      <div class="status-badges">
+        <span id="badge-model" class="badge badge-loading">⏳ Cargando IA...</span>
+        <span id="badge-offline" class="badge badge-muted">🌐 Online</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="install-banner" class="install-banner hidden" aria-live="polite">
+      <span>📲 Instala esta app en tu celular para usarla 100% sin internet en campo.</span>
+      <button id="btn-install" type="button" class="btn btn-small">Instalar App</button>
+    </section>
+
+    <div class="grid-layout">
+      <!-- Tarjeta de fotografía y controles -->
+      <section class="card card-photo">
+        <h2 class="section-title">Fotografía de la Planta</h2>
+
+        <div id="preview-box" class="preview-box">
+          <div id="preview-placeholder" class="preview-placeholder">
+            <span class="placeholder-icon">🥬</span>
+            <p>Ninguna imagen seleccionada</p>
+            <small>Toca <strong>Tomar Foto</strong> o <strong>Cargar Imagen</strong></small>
+          </div>
+          <img id="preview-img" class="preview-img hidden" alt="Fotografía de lechuga seleccionada">
+        </div>
+
+        <div class="actions-row">
+          <button id="btn-cargar" type="button" class="btn btn-primary" disabled>
+            📁 Cargar Imagen
+          </button>
+          <button id="btn-camara" type="button" class="btn btn-secondary" disabled>
+            📷 Tomar Foto
+          </button>
+        </div>
+
+        <!-- Inputs nativos para galería y cámara móvil -->
+        <input id="input-archivo" type="file" accept="image/*" class="hidden">
+        <input id="input-camara-movil" type="file" accept="image/*" capture="environment" class="hidden">
+      </section>
+
+      <!-- Tarjeta de diagnóstico -->
+      <section class="card card-result">
+        <h2 class="section-title">Resultado del Diagnóstico</h2>
+
+        <div id="verdict-card" class="verdict-card verdict-idle">
+          <div id="verdict-icon" class="verdict-icon">⏳</div>
+          <div id="verdict-title" class="verdict-title">Esperando imagen...</div>
+          <div id="verdict-confidence" class="verdict-confidence">Certeza: --%</div>
+        </div>
+
+        <div class="probs-section">
+          <h3>Probabilidades por Categoría</h3>
+          <div class="prob-row">
+            <span class="prob-label">Óptima (100% Riego)</span>
+            <div class="prob-track"><div id="bar-Optima" class="prob-fill fill-optima"></div></div>
+            <span id="val-Optima" class="prob-value">0.0%</span>
+          </div>
+          <div class="prob-row">
+            <span class="prob-label">Estrés Leve (75% Riego)</span>
+            <div class="prob-track"><div id="bar-Estres_Leve" class="prob-fill fill-leve"></div></div>
+            <span id="val-Estres_Leve" class="prob-value">0.0%</span>
+          </div>
+          <div class="prob-row">
+            <span class="prob-label">No Óptima (50% Riego)</span>
+            <div class="prob-track"><div id="bar-No_Optima" class="prob-fill fill-severa"></div></div>
+            <span id="val-No_Optima" class="prob-value">0.0%</span>
+          </div>
+        </div>
+
+        <div class="recom-section">
+          <h3>Veredicto y Recomendación</h3>
+          <div id="recom-box" class="recom-box">
+            Carga o captura una fotografía para generar el diagnóstico agronómico y recomendaciones de manejo de riego.
+          </div>
+        </div>
+
+        <p id="footer-info" class="footer-info">
+          Filtros activos: Cobertura foliar natural (≥3%) + Anti-logos + Certeza mínima (45%)
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal cámara en vivo (para PC / escritorio o navegadores con soporte directo) -->
+  <div id="camera-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="camera-modal-title">
+    <div class="modal-content">
+      <h3 id="camera-modal-title">📷 Captura en Vivo de Lechuga</h3>
+      <p class="modal-hint">Enfoca la planta en el centro y presiona Capturar</p>
+      <video id="camera-video" autoplay playsinline muted></video>
+      <div class="modal-actions">
+        <button id="btn-capturar-video" type="button" class="btn btn-primary">📸 Capturar y Analizar</button>
+        <button id="btn-cerrar-modal" type="button" class="btn btn-cancel">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Canvas ocultos para validación de píxeles e inferencia 160x160 -->
+  <canvas id="canvas-filtro" class="hidden"></canvas>
+  <canvas id="canvas-infer" width="160" height="160" class="hidden"></canvas>
+
+  <script src="./lib/tf.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
